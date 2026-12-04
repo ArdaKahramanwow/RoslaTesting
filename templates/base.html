@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Rosla Technologies</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/style.css')}}">
+</head>
+<body>
+    <header>
+        <!-- Common Image displayed across all pages -->
+    </header>
+
+    <nav>
+        <ul class="navigation">
+            <img src="{{url_for('static',filename='images/logo.jpg')}}" alt="image of coca cola" width="120px" height="120px">
+            <li class="wowzer"><a id= "wow" href="{{url_for('index')}}">Home</a></li>
+            {% if session.get('account_type') == 'customer' %}
+            <li class="wowzer"><a id= "wow" href="{{url_for('customer_dashboard')}}">Dashboard</a></li>
+            <li class="wowzer"><a id= "wow" href="{{url_for('customer_products')}}">Our Products</a></li>
+            <li class="wowzer"><a id= "wow" href="{{url_for('customer_logout')}}">Logout</a></li>
+            {% else %}
+            <li class="wowzer"><a id= "wow" href="{{url_for('customer_login')}}">Customer Login</a></li>
+            <li class="wowzer"><a id= "wow" href="{{url_for('customer_register')}}">Customer Register</a></li>
+            {% endif %}
+
+            {% if session.get('username') %}
+                
+                {% if session.get('role') == 'admin' %}
+                <li class="wowzer"><a id= "wow" href="{{url_for('register')}}">Register</a></li>
+                {% endif %}
+                <li class="wowzer"><a id= "wow" href="{{url_for('logout')}}">Logout</a></li>
+                {% if session.get('role') == 'admin' %}
+                <li class="wowzer"><a id= "wow" href="{{url_for('product')}}">Add product</a></li>
+                <li class="wowzer"><a id= "wow" href="{{url_for('customers')}}">Customer Delete</a></li>
+                {% endif %}
+
+                {% if session.get('role') == 'staff' or session.get('role') == 'admin' %}
+                <li class="wowzer"><a id= "wow" href="{{url_for('products')}}">View product</a></li>
+                {% endif %}
+            {% else %}
+                <li class="wowzer"><a id= "wow" href="{{url_for('login')}}">Admin Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <main>
+        <!-- block to be overidden by child template -->
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>

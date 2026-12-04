@@ -1,0 +1,133 @@
+html display product
+{% extends 'base.html' %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<body class="products-page">
+
+    <div class="products-container">
+
+        <header>
+            <h1>Rosla Technologies</h1>
+            <p>Product Management System</p>
+        </header>
+
+        <main class="products-content">
+
+            <div class="products-title">
+                <h2>Available Products</h2>
+                <p>Manage and view your registered products</p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="products-table-wrapper">
+
+                <table class="products-table">
+
+                    <thead>
+                        <tr>
+                            <!-- <th>Product Image</th> -->
+                            <th>Product Image</th>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Product Price</th>
+                            <th>Product Quantity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in products %}
+
+                        <tr>
+
+                            <td>
+                                {% if product['product_image'] %}
+                                <img src="{{ url_for('static', filename='uploads/' + product['product_image']) }}"
+                                    alt="{{ product['product_name'] }}" class="product-image">
+                                {% else %}
+                                <span>No image</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ product['product_id'] }}</td>
+
+                            <td>{{ product['product_name'] }}</td>
+
+                            <td class="product-price">
+                                £{{ "%.2f"|format(product['product_price']) }}
+                            </td>
+
+                            <td>{{ product['product_quantity'] }}</td>
+                            <td class="product-actions">
+
+                                <a href="{{ url_for('update_product', id=product['id']) }}"
+                                    class="product-btn edit-btn">
+                                    Edit
+                                </a>
+                                   <form method="POST" action="{{ url_for('delete_product', id=product['id']) }}"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                        <button id="delete" type="submit" class="product-btn delete-btn">
+                                        Delete
+                                        </button>
+                                    </form>
+
+                            </td>
+
+
+                        </tr>
+
+                        {% else %}
+
+
+                        <tr>
+                            <td colspan="6" class="no-products">
+                                No products found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="products-actions">
+
+                <a href="{{ url_for('product') }}" class="product-btn add-btn">
+                    + Add Another Product
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="product-btn logout-btn">
+                    Logout
+                </a>
+
+            </div>
+
+        </main>
+
+        <footer class="products-footer">
+            &copy; 2026 Rosla Technologies. All rights reserved.
+        </footer>
+
+    </div>
+
+</body>
+
+{% endblock %}

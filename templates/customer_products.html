@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+ 
+{% block content %}
+ 
+<div class="customer-products-container">
+ 
+    <div class="product-page-header">
+        <h2>Our Products</h2>
+        <p>Explore products available at Rosla Technologies.</p>
+    </div>
+ 
+    <div class="customer-product-grid">
+ 
+        {% for product in products %}
+ 
+        <div class="customer-product-card">
+ 
+            <div class="customer-product-image">
+ 
+                {% if product['product_image'] %}
+ 
+                    <img
+                        src="{{ url_for('static',
+                        filename='uploads/' ~ product['product_image']) }}"
+                        alt="{{ product['product_name'] }}"
+                    >
+ 
+                {% else %}
+ 
+                    <div class="no-product-image">
+                        No Image Available
+                    </div>
+ 
+                {% endif %}
+ 
+            </div>
+ 
+            <div class="customer-product-details">
+ 
+                <h3>{{ product['product_name'] }}</h3>
+ 
+                <p class="customer-product-id">
+                    Product ID: {{ product['product_id'] }}
+                </p>
+ 
+                <p class="customer-product-price">
+                    £{{ "%.2f"|format(product['product_price']) }}
+                </p>
+ 
+                <p class="customer-product-quantity">
+ 
+                    {% if product['product_quantity'] > 0 %}
+ 
+                        <span class="in-stock">
+                            In Stock
+                        </span>
+ 
+                        <span>
+                            {{ product['product_quantity'] }} available
+                        </span>
+ 
+                    {% else %}
+ 
+                        <span class="out-of-stock">
+                            Out of Stock
+                        </span>
+ 
+                    {% endif %}
+ 
+                </p>
+ 
+            </div>
+ 
+        </div>
+ 
+        {% else %}
+ 
+        <div class="no-products">
+            <h3>No Products Available</h3>
+            <p>Please check again later.</p>
+        </div>
+ 
+        {% endfor %}
+ 
+    </div>
+ 
+</div>
+ 
+{% endblock %}

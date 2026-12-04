@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class = "customers-container">
+    <div class="customers-header">
+
+        <div>
+            <h2>Customer Management</h2>
+            <p>View and manage registered Rosla Technologies customers.</p>
+        </div>
+
+        <div class="customers-badge">
+            Registered Customers
+        </div>
+
+
+    </div>
+
+</div>
+
+<!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+ 
+        {% if messages %}
+ 
+            <div class="customers-messages">
+ 
+                {% for message in messages %}
+                    <div class="success-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+ 
+            </div>
+ 
+        {% endif %}
+ 
+    {% endwith %}
+
+  <!-- Customer Table Card -->
+    <div class="customers-card">
+ 
+        <div class="customers-card-header">
+ 
+            <div>
+                <h3>Registered Customers</h3>
+                <p>Customer account information and registration records</p>
+            </div>
+ 
+        </div>
+ 
+ 
+        <!-- Responsive Table -->
+        <div class="customers-table-wrapper">
+ 
+            <table class="customers-table">
+ 
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer ID</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Address</th>
+                        <th>Registration Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+ 
+                <tbody>
+ 
+                    {% for customer in customers %}
+ 
+                    <tr>
+ 
+                        <td>{{ customer['id'] }}</td>
+ 
+                        <td>
+                            <span class="customer-id">
+                                {{ customer['customer_id'] }}
+                            </span>
+                        </td>
+ 
+                        <td class="customer-name">
+                            {{ customer['full_name'] }}
+                        </td>
+ 
+                        <td>{{ customer['email'] }}</td>
+ 
+                        <td>{{ customer['phone'] }}</td>
+ 
+                        <td class="customer-address">
+                            {{ customer['address'] }}
+                        </td>
+ 
+                        <td>
+                            <span class="registration-date">
+                                {{ customer['created_at'] }}
+                            </span>
+                        </td>
+ 
+                        <td>
+ 
+                            <form method="POST"
+                                  action="{{ url_for('delete_customer',
+                                                     id=customer['id']) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this customer?');">
+ 
+                                <button type="submit"
+                                        class="delete-customer-btn">
+                                    Delete
+                                </button>
+ 
+                            </form>
+ 
+                        </td>
+ 
+                    </tr>
+ 
+                    {% else %}
+ 
+                    <tr>
+                        <td colspan="8" class="no-customers">
+                            No customers registered yet.
+                        </td>
+                    </tr>
+ 
+                    {% endfor %}
+ 
+                </tbody>
+ 
+            </table>
+ 
+        </div>
+ 
+        <!-- Table Footer -->
+        <div class="customers-card-footer">
+ 
+            <a href="{{ url_for('products') }}"
+               class="back-products-btn">
+                Back to Products
+            </a>
+ 
+        </div>
+ 
+    </div>
+</div>
+ 
+{% endblock %}

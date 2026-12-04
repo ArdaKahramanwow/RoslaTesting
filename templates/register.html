@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Please create an account</h2>
+    <form method="POST" class="container">
+        <h2>Register</h2>
+        <label for="role">Select user role.</label>
+        <select name="role" id="role" required>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+        </select>
+        <input type="text" name="username" placeholder="Email please..." required><br><br>
+        <input type="password" name="password" placeholder="Password please..." required><br><br>
+        <button id="page-button" type="submit">Register</button>
+        <p>
+        Already have an account? <a href="{{url_for('login')}}">Login here!</a>
+        </p>
+    </form>
+    
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <ul class="flash">
+        {% for message in messages %}
+        <li>
+            {{message}}
+        </li>
+    </ul>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+    
+
+</div>
+
+
+{% endblock %}
+
+
+
+
+

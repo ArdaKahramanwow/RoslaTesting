@@ -1,0 +1,1 @@
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"

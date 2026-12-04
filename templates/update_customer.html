@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main>
+    <div class="customer-dashboard">
+    <div class = "dashboard-header">
+        <div>
+            <h2>Welcome, {{ customer['full_name'] }}</h2>
+            <p>Please make your changes as intended below</p>
+        </div>
+        <div class="customer-badge">Customer Account</div>
+    </div>
+</div>
+ 
+        <!-- Display messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="customer-card">
+    <form action="{{ url_for('update_customer', id=customer['id']) }}" method="POST">
+        <div class="card-header">
+            <h3>Customer information</h3>
+            <p>Your registered account details</p>
+        </div>
+        <div class="detail-item">
+                <span class="detail-label">Customer ID</span>
+                <span class="detail-value">
+                    {{ customer['customer_id']}}
+                </span>
+            </div>
+        <div class="detail-item">
+                <span class="detail-label">Phone Number</span>
+                <input type="text" value="{{customer['phone']}}" name="phone" placeholder="Enter phone number" required>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Address</span>
+                <input type="text" value="{{customer['address']}}" name="address" placeholder="Enter address" required>
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="logout-btn">Save</button>
+                <button type="clear" class="logout-btn">Clear</button>
+            </div>
+        </form>
+
+</main>
+{% endblock %}

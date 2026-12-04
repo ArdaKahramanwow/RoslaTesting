@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="customer-dashboard">
+    <div class = "dashboard-header">
+        <div>
+            <h2>Welcome, {{ customer['full_name'] }}</h2>
+            <p>Welcome to your Rosla technologies customer dashboard</p>
+        </div>
+        <div class="customer-badge">Customer Account</div>
+    </div>
+</div>
+
+<div class="customer-card">
+
+    <div class="card-header">
+        <h3>Customer information</h3>
+        <p>Your registered account details</p>
+    </div>
+
+    <div class="customer-details">
+
+        <div class="detail-item">
+            <span class="detail-label">Customer ID</span>
+            <span class="detail-value">
+                {{ customer['customer_id']}}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Full Name</span>
+            <span class="detail-value">
+                {{ customer['full_name']}}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Email Address</span>
+            <span class="detail-value">
+                {{ customer['email']}}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Phone number</span>
+            <span class="detail-value">
+                {{ customer['phone']}}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Address</span>
+            <span class="detail-value">
+                {{ customer['address']}}
+            </span>
+        </div>
+
+        <div class="card-footer">
+            <a href="{{ url_for('customer_logout') }}" class="logout-btn">
+                logout
+            </a>
+            <a class="logout-btn" href="{{url_for('update_customer', id=customer['id']) }}">Edit</a>
+        </div>
+
+
+    </div>
+</div>
+
+{% endblock %}

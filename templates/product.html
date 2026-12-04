@@ -1,0 +1,69 @@
+product page
+{% extends 'base.html'%}
+ 
+{%block content%}
+<main>
+    <div class="login-container">
+        <h1>Welcome to Rosla Technologies</h1>
+        <h2>Product Page</h2>
+ 
+        <!-- Display messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+ 
+        <!-- Product registration form -->
+ 
+        <form action="{{ url_for('add_product') }}" class="products-container" method="POST" enctype="multipart/form-data">
+            <h3>Add New Product</h3>
+ 
+            <label>Product ID:</label>
+            <input type="text" name="product_id" placeholder="Enter Product ID" required>
+ 
+            <br><br>
+ 
+            <label>Product Name:</label>
+            <input type="text" name="product_name" placeholder="Enter Product Name" required>
+ 
+            <br><br>
+ 
+            <label>Product Price:</label>
+            <input type="number" name="product_price" placeholder="Enter Product Price" min="0" step="0.01" required>
+ 
+            <br><br>
+ 
+            <label>Product Quantity:</label>
+            <input type="number" name="product_quantity" placeholder="Enter Product Quantity" min="1" step="1" required>
+ 
+            <br><br>
+
+            <label>Product Image:</label>
+            <input type="file" name="product_image" accept="image/png,image/jpeg,image/gif,image/webp," required>
+ 
+            <br><br>
+ 
+            <!-- <label>Product Image</label>
+            <input type="file" name="product_image" accept="image/png,image/jpeg,image/gif,image/webp" required> -->
+ 
+            <button id="page-button" type="submit">Save Product</button>
+            <br><br>
+            <button id="reset" type="reset">Clear</button>
+            <br><br>
+        </form>
+ 
+        <br>
+ 
+        <a href="{{ url_for('products') }}">View All Products</a>
+ 
+        <br><br>
+ 
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</main>
+{%endblock%}
+ 
+ 
