@@ -19,6 +19,9 @@
             {% if session.get('account_type') == 'customer' %}
             <li class="wowzer"><a id= "wow" href="{{url_for('customer_dashboard')}}">Dashboard</a></li>
             <li class="wowzer"><a id= "wow" href="{{url_for('customer_products')}}">Our Products</a></li>
+            <li class="wowzer"><a id= "wow" href="{{url_for('customer_cart')}}">Shopping Cart
+                ({{ session.get('cart', {})|length }})
+            </a></li>
             <li class="wowzer"><a id= "wow" href="{{url_for('customer_logout')}}">Logout</a></li>
             {% else %}
             <li class="wowzer"><a id= "wow" href="{{url_for('customer_login')}}">Customer Login</a></li>

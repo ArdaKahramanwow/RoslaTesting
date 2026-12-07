@@ -69,6 +69,28 @@
  
                 </p>
  
+                {% if product['product_quantity'] > 0 %}
+
+                    <form method="post" action="{{ url_for('add_to_cart', product_id=product['product_id']) }}">
+                        <label for="quantity-{{ product['product_id'] }}">Quantity:</label>
+                        <input id="quantity-{{ product['product_id'] }}"
+                               type="number"
+                               name="quantity"
+                               value="1"
+                               min="1"
+                               max="{{ product['product_quantity'] }}"
+                               required>
+                        <button type="submit" class="add_car_btn">Add to Cart</button>
+                    </form>
+
+                {% else %}
+
+                    <form>
+                        <button type="button" class="add_car_btn" disabled>Out of Stock</button>
+                    </form>
+
+                {% endif %}
+
             </div>
  
         </div>
@@ -86,4 +108,5 @@
  
 </div>
  
+
 {% endblock %}

@@ -60,6 +60,9 @@
                 logout
             </a>
             <a class="logout-btn" href="{{url_for('update_customer', id=customer['id']) }}">Edit</a>
+            <a href="{{url_for('customer_cart', id=customer['id']) }}" class="logout-btn">
+                View Cart 
+            </a>
         </div>
 
 

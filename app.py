@@ -674,8 +674,169 @@ def products():
  
    return render_template('displayallproducts.html', products=all_products)
 
+@app.route('/add_to_cart/<product_id>', methods=['POST'])
+@customer_login_required
+def add_to_cart(product_id):
+    # Implementation for adding product to cart
+    try:
+        quantity = int(request.form.get('quantity', 1))
+        if quantity < 1:
+            flash("Invalid product quantity")
+            return redirect(url_for('customer_products'))
+    except ValueError:
+        flash("Invalid quantity value")
+        return redirect(url_for('customer_products'))
+    conn = sqlite3.connect(DATABASE)
 
- 
+    try:
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT product_name, product_quantity
+            FROM products
+            WHERE product_id = ?
+        ''', (product_id,))
+        product = cursor.fetchone()
+
+        if product is None:
+            flash("Product not found")
+            return redirect(url_for('customer_products'))
+        elif quantity > product[1]:
+            flash("Requested quantity exceeds available stock")
+            return redirect(url_for('customer_products'))
+        else:
+            cart = session.get('cart', {})
+            current_quantity = int(cart.get(product_id, 0))
+            if current_quantity + quantity > product[1]:
+                flash("Total quantity in cart exceeds available stock")
+            else:
+                cart[product_id] = current_quantity + quantity
+                session['cart'] = cart
+                flash("Added quantity to cart successfully")
+                return redirect(url_for('customer_products'))
+
+    finally:
+        conn.close()
+        return redirect(url_for('customer_products'))
+
+@app.route('/customer_cart')
+@customer_login_required
+def customer_cart():
+    cart = session.get('cart', {})
+    cart_items = []
+    total_amount = 0
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    try:
+        cursor = conn.cursor()
+        for product_id, quantity in cart.items():
+            cursor.execute('''
+                SELECT * FROM products WHERE product_id = ?
+            ''', (product_id,))
+            product = cursor.fetchone()
+            if product is None:
+                continue
+            quantity = int(quantity)
+            subtotal = product['product_price'] * quantity
+            cart_items.append({
+                'product_id': product['product_id'],
+                'product_name': product['product_name'],
+                'product_price': product['product_price'],
+                'product_quantity': product['product_quantity'],
+                'product_image': product['product_image'],
+                'quantity': quantity,
+                'subtotal': subtotal})
+            total_amount += subtotal
+
+    finally:
+        conn.close()
+    return render_template('customer_cart.html', cart_items=cart_items, total_amount=total_amount)
+
+@app.route('/remove_from_cart/<product_id>', methods=['POST'])
+@customer_login_required
+def remove_from_cart(product_id):
+    cart = session.get('cart', {})
+    cart.pop(product_id, None)
+    session['cart'] = cart
+    flash("Item removed from cart")
+    return redirect(url_for('customer_cart'))
+
+@app.route('/checkout', methods=['POST'])
+@customer_login_required
+def checkout():
+    # Implementation for checkout process
+    cart = session.get('cart', {})
+    if not cart:
+        flash("Your cart is empty")
+        return redirect(url_for('customer_cart'))
+    conn = sqlite3.connect(DATABASE)
+    try:
+        cursor = conn.cursor()
+        cursor.execute('BEGIN IMMEDIATE')
+
+        order_items = []
+        total_amount = 0
+        for product_id, quantity in cart.items():
+            quantity = int(quantity)
+            if quantity < 1:
+                raise ValueError("Invalid product quantity in cart")
+            cursor.execute('''
+                SELECT product_name, product_price, product_quantity
+                FROM products
+                WHERE product_id = ?
+            ''', (product_id,))
+            product = cursor.fetchone()
+            if product is None:
+                raise ValueError("Product not found in database")
+            if quantity > product[2]:
+                raise ValueError("Requested quantity exceeds available stock")
+            subtotal=product[1] * quantity
+            total_amount += subtotal
+            order_items.append({
+                'product_id': product_id,
+                'product_name': product[0],
+                'quantity': quantity,
+                'unit_price': product[1],
+                'subtotal': subtotal
+            })
+
+        #create the oder
+        order_number = 'ROS-'+uuid.uuid4().hex[:10].upper()
+
+        cursor.execute('''
+            INSERT INTO orders(order_number, customer_id, total_amount)
+            VALUES (?, ?, ?)
+        ''', (order_number, session['customer_id'], total_amount))
+
+        order_id = cursor.lastrowid
+        for item in order_items:
+            cursor.execute('''
+                UPDATE products
+                SET product_quantity = product_quantity - ?
+                WHERE product_id = ?
+                AND product_quantity >= ?
+            ''', (item['quantity'], item['product_id'], item['quantity']))
+
+            if cursor.rowcount != 1:
+                raise ValueError(f"Insufficient stock for product {item['product_name']}")
+            cursor.execute('''
+            INSERT INTO order_items(order_id, product_id, product_name, quantity, unit_price, subtotal)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ''', (order_id, item['product_id'], item['product_name'], item['quantity'], item['unit_price'], item['subtotal']))
+        conn.commit()
+        session.pop('cart', None)
+        flash("Order placed successfully")
+        return redirect(url_for('order_confirmation', order_number=order_number))
+    except (ValueError, sqlite3.Error):
+        conn.rollback()
+        app.logger.exception('checkout failed')
+        flash("Unable to collect your order, please try again")
+        return redirect(url_for('customer_cart'))
+    finally:
+        conn.close()
+    
+
+
+
 @app.route('/logout')
 def logout():
     session.clear()

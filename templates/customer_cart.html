@@ -1,0 +1,110 @@
+Toufik Boufenissa
+13:30
+New
+customer cart html
+{% extends 'base.html' %}
+ 
+{% block content %}
+ 
+<div class="shopping-cart-container">
+ 
+    <h2>My Shopping Cart</h2>
+ 
+    <p>Review your selected products before checkout.</p>
+ 
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="cart-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+ 
+    {% if cart_items %}
+ 
+    <div class="cart-table-wrapper">
+ 
+        <table class="cart-table">
+ 
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+ 
+            <tbody>
+ 
+                {% for item in cart_items %}
+ 
+                <tr>
+ 
+                    <td>{{ item['product_name'] }}</td>
+ 
+                    <td>
+                        £{{ "%.2f"|format(item['product_price']) }}
+                    </td>
+ 
+                    <td>{{ item['quantity'] }}</td>
+ 
+                    <td>
+                        £{{ "%.2f"|format(item['subtotal']) }}
+                    </td>
+ 
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('remove_from_cart',
+                                                 product_id=item['product_id']) }}">
+ 
+                            <button type="submit" class="remove-cart-btn">
+                                Remove
+                            </button>
+ 
+                        </form>
+                    </td>
+ 
+                </tr>
+ 
+                {% endfor %}
+ 
+            </tbody>
+ 
+        </table>
+ 
+    </div>
+ 
+    <div class="cart-summary">
+ 
+        <h3>
+            Total:
+            £{{ "%.2f"|format(total_amount) }}
+        </h3>
+ 
+        <form method="POST" action="{{ url_for('checkout') }}">
+ 
+            <button type="submit" class="checkout-btn">
+                Confirm Order
+            </button>
+ 
+        </form>
+ 
+    </div>
+ 
+    {% else %}
+ 
+        <div class="empty-cart">
+            <h3>Your shopping cart is empty</h3>
+            <p>Browse our products and add items to your cart.</p>
+ 
+            <a href="{{ url_for('customer_products') }}">
+                Browse Products
+            </a>
+        </div>
+ 
+    {% endif %}
+ 
+</div>
+ 
+{% endblock %}
+see less
