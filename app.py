@@ -121,6 +121,31 @@ def init_db():
         password TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
 ''')
+
+    #create orders table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS orders(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_number TEXT UNIQUE NOT NULL,
+        customer_id TEXT NOT NULL,
+        total_amount REAL NOT NULL,
+        order_status TEXT NOT NULL DEFAULT 'Pending',
+        payment_status TEXT NOT NULL DEFAULT 'Unpaid',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
+''')
+
+    #create order_items table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS order_items(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        product_id TEXT NOT NULL,
+        product_name TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        unit_price REAL NOT NULL,
+        subtotal REAL NOT NULL,
+        FOREIGN KEY(order_id) REFERENCES orders(id))
+''')
     conn.commit()
     conn.close()
 
